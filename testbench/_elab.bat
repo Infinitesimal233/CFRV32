@@ -1,0 +1,1 @@
+xelab tb_cfrv32_soc -generic_top CODE_HEX=d:/max_riscv/max_riscv_master/max_riscv_master/CFRV32/riscv_tests/common/mtimecmp_diag_code.txt -generic_top DATA_HEX=d:/max_riscv/max_riscv_master/max_riscv_master/CFRV32/riscv_tests/official/simple_data.txt --timescale 1ns/1ps

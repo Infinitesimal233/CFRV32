@@ -1,0 +1,170 @@
+
+D:/max_riscv/max_riscv_master/max_riscv_master/CFRV32/riscv_tests/common/../test9/t9.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	00008137          	lui	sp,0x8
+   4:	ff010113          	addi	sp,sp,-16 # 7ff0 <selectionSort+0x7f38>
+   8:	01000093          	li	ra,16
+   c:	0100006f          	j	1c <main>
+
+00000010 <_exit>:
+  10:	000082b7          	lui	t0,0x8
+  14:	fea2ae23          	sw	a0,-4(t0) # 7ffc <selectionSort+0x7f44>
+  18:	0000006f          	j	18 <_exit+0x8>
+
+0000001c <main>:
+  1c:	000047b7          	lui	a5,0x4
+  20:	fa010113          	addi	sp,sp,-96
+  24:	00078793          	mv	a5,a5
+  28:	04112e23          	sw	ra,92(sp)
+  2c:	00010713          	mv	a4,sp
+  30:	05078693          	addi	a3,a5,80 # 4050 <selectionSort+0x3f98>
+  34:	0007a803          	lw	a6,0(a5)
+  38:	0047a503          	lw	a0,4(a5)
+  3c:	0087a583          	lw	a1,8(a5)
+  40:	00c7a603          	lw	a2,12(a5)
+  44:	01072023          	sw	a6,0(a4)
+  48:	00a72223          	sw	a0,4(a4)
+  4c:	00b72423          	sw	a1,8(a4)
+  50:	00c72623          	sw	a2,12(a4)
+  54:	01078793          	addi	a5,a5,16
+  58:	01070713          	addi	a4,a4,16
+  5c:	fcd79ce3          	bne	a5,a3,34 <main+0x18>
+  60:	00010513          	mv	a0,sp
+  64:	01400593          	li	a1,20
+  68:	050000ef          	jal	ra,b8 <selectionSort>
+  6c:	00012703          	lw	a4,0(sp)
+  70:	00b00793          	li	a5,11
+  74:	00100513          	li	a0,1
+  78:	00f71863          	bne	a4,a5,88 <main+0x6c>
+  7c:	04c12503          	lw	a0,76(sp)
+  80:	fa650513          	addi	a0,a0,-90
+  84:	00a03533          	snez	a0,a0
+  88:	05c12083          	lw	ra,92(sp)
+  8c:	06010113          	addi	sp,sp,96
+  90:	00008067          	ret
+
+00000094 <memcpy>:
+  94:	02060063          	beqz	a2,b4 <memcpy+0x20>
+  98:	00050793          	mv	a5,a0
+  9c:	00c58633          	add	a2,a1,a2
+  a0:	0005c703          	lbu	a4,0(a1)
+  a4:	00178793          	addi	a5,a5,1
+  a8:	00158593          	addi	a1,a1,1
+  ac:	fee78fa3          	sb	a4,-1(a5)
+  b0:	fec598e3          	bne	a1,a2,a0 <memcpy+0xc>
+  b4:	00008067          	ret
+
+000000b8 <selectionSort>:
+  b8:	00100793          	li	a5,1
+  bc:	00050e13          	mv	t3,a0
+  c0:	fff58293          	addi	t0,a1,-1
+  c4:	00000613          	li	a2,0
+  c8:	06b7d663          	bge	a5,a1,134 <selectionSort+0x7c>
+  cc:	00160e93          	addi	t4,a2,1
+  d0:	000e2f03          	lw	t5,0(t3)
+  d4:	06bed263          	bge	t4,a1,138 <selectionSort+0x80>
+  d8:	004e0f93          	addi	t6,t3,4
+  dc:	000f8793          	mv	a5,t6
+  e0:	000f0813          	mv	a6,t5
+  e4:	000e8713          	mv	a4,t4
+  e8:	0140006f          	j	fc <selectionSort+0x44>
+  ec:	00170713          	addi	a4,a4,1
+  f0:	006508b3          	add	a7,a0,t1
+  f4:	00478793          	addi	a5,a5,4
+  f8:	02e58463          	beq	a1,a4,120 <selectionSort+0x68>
+  fc:	0007a683          	lw	a3,0(a5)
+ 100:	00261313          	slli	t1,a2,0x2
+ 104:	00078893          	mv	a7,a5
+ 108:	ff06d2e3          	bge	a3,a6,ec <selectionSort+0x34>
+ 10c:	00070613          	mv	a2,a4
+ 110:	00170713          	addi	a4,a4,1
+ 114:	00068813          	mv	a6,a3
+ 118:	00478793          	addi	a5,a5,4
+ 11c:	fee590e3          	bne	a1,a4,fc <selectionSort+0x44>
+ 120:	01e8a023          	sw	t5,0(a7)
+ 124:	010e2023          	sw	a6,0(t3)
+ 128:	000e8613          	mv	a2,t4
+ 12c:	000f8e13          	mv	t3,t6
+ 130:	f85e9ee3          	bne	t4,t0,cc <selectionSort+0x14>
+ 134:	00008067          	ret
+ 138:	000e0893          	mv	a7,t3
+ 13c:	000f0813          	mv	a6,t5
+ 140:	01e8a023          	sw	t5,0(a7)
+ 144:	004e0f93          	addi	t6,t3,4
+ 148:	010e2023          	sw	a6,0(t3)
+ 14c:	000e8613          	mv	a2,t4
+ 150:	000f8e13          	mv	t3,t6
+ 154:	f65e9ce3          	bne	t4,t0,cc <selectionSort+0x14>
+ 158:	fddff06f          	j	134 <selectionSort+0x7c>
+
+Disassembly of section .rodata:
+
+00004000 <.rodata>:
+    4000:	0040                	addi	s0,sp,4
+    4002:	0000                	unimp
+    4004:	0022                	c.slli	zero,0x8
+    4006:	0000                	unimp
+    4008:	0019                	c.nop	6
+    400a:	0000                	unimp
+    400c:	000c                	0xc
+    400e:	0000                	unimp
+    4010:	0016                	c.slli	zero,0x5
+    4012:	0000                	unimp
+    4014:	0000000b          	0xb
+    4018:	005a                	c.slli	zero,0x16
+    401a:	0000                	unimp
+    401c:	002d                	c.nop	11
+    401e:	0000                	unimp
+    4020:	004e                	c.slli	zero,0x13
+    4022:	0000                	unimp
+    4024:	0021                	c.nop	8
+    4026:	0000                	unimp
+    4028:	00000013          	nop
+    402c:	00000057          	0x57
+    4030:	0038                	addi	a4,sp,8
+    4032:	0000                	unimp
+    4034:	00000017          	auipc	zero,0x0
+    4038:	0029                	c.nop	10
+    403a:	0000                	unimp
+    403c:	00000043          	fmadd.s	ft0,ft0,ft0,ft0,rne
+    4040:	001d                	c.nop	7
+    4042:	0000                	unimp
+    4044:	0051                	c.nop	20
+    4046:	0000                	unimp
+    4048:	000e                	c.slli	zero,0x3
+    404a:	0000                	unimp
+    404c:	0032                	c.slli	zero,0xc
+	...
+
+Disassembly of section .comment:
+
+00000000 <.comment>:
+   0:	3a434347          	fmsub.d	ft6,ft6,ft4,ft7,rmm
+   4:	2820                	fld	fs0,80(s0)
+   6:	20554e47          	fmsub.s	ft8,fa0,ft5,ft4,rmm
+   a:	434d                	li	t1,19
+   c:	2055                	jal	b0 <memcpy+0x1c>
+   e:	6345                	lui	t1,0x11
+  10:	696c                	flw	fa1,84(a0)
+  12:	7370                	flw	fa2,100(a4)
+  14:	2065                	jal	bc <selectionSort+0x4>
+  16:	4952                	lw	s2,20(sp)
+  18:	562d4353          	0x562d4353
+  1c:	4520                	lw	s0,72(a0)
+  1e:	626d                	lui	tp,0x1b
+  20:	6465                	lui	s0,0x19
+  22:	6564                	flw	fs1,76(a0)
+  24:	2064                	fld	fs1,192(s0)
+  26:	2c434347          	0x2c434347
+  2a:	3620                	fld	fs0,104(a2)
+  2c:	2d34                	fld	fa3,88(a0)
+  2e:	6962                	flw	fs2,24(sp)
+  30:	2974                	fld	fa3,208(a0)
+  32:	3820                	fld	fs0,112(s0)
+  34:	322e                	fld	ft4,232(sp)
+  36:	302e                	fld	ft0,232(sp)
+	...

@@ -1,0 +1,70 @@
+
+diag_ptr.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	00008137          	lui	sp,0x8
+   4:	ff010113          	addi	sp,sp,-16 # 7ff0 <main+0x7fd4>
+   8:	01000093          	li	ra,16
+   c:	0100006f          	j	1c <main>
+
+00000010 <_exit>:
+  10:	000082b7          	lui	t0,0x8
+  14:	fea2ae23          	sw	a0,-4(t0) # 7ffc <main+0x7fe0>
+  18:	0000006f          	j	18 <_exit+0x8>
+
+0000001c <main>:
+  1c:	000047b7          	lui	a5,0x4
+  20:	04f00713          	li	a4,79
+  24:	00078793          	mv	a5,a5
+  28:	100006b7          	lui	a3,0x10000
+  2c:	00178793          	addi	a5,a5,1 # 4001 <main+0x3fe5>
+  30:	10e6a023          	sw	a4,256(a3) # 10000100 <main+0x100000e4>
+  34:	0007c703          	lbu	a4,0(a5)
+  38:	fe071ae3          	bnez	a4,2c <main+0x10>
+  3c:	000047b7          	lui	a5,0x4
+  40:	00178793          	addi	a5,a5,1 # 4001 <main+0x3fe5>
+  44:	04f00713          	li	a4,79
+  48:	100006b7          	lui	a3,0x10000
+  4c:	10e6a023          	sw	a4,256(a3) # 10000100 <main+0x100000e4>
+  50:	00178793          	addi	a5,a5,1
+  54:	fff7c703          	lbu	a4,-1(a5)
+  58:	fe071ae3          	bnez	a4,4c <main+0x30>
+  5c:	00000513          	li	a0,0
+  60:	00008067          	ret
+
+Disassembly of section .rodata:
+
+00004000 <.rodata>:
+    4000:	00004b4f          	fnmadd.s	fs6,ft0,ft0,ft0,rmm
+
+Disassembly of section .comment:
+
+00000000 <.comment>:
+   0:	3a434347          	fmsub.d	ft6,ft6,ft4,ft7,rmm
+   4:	2820                	fld	fs0,80(s0)
+   6:	20554e47          	fmsub.s	ft8,fa0,ft5,ft4,rmm
+   a:	434d                	li	t1,19
+   c:	2055                	jal	b0 <main+0x94>
+   e:	6345                	lui	t1,0x11
+  10:	696c                	flw	fa1,84(a0)
+  12:	7370                	flw	fa2,100(a4)
+  14:	2065                	jal	bc <main+0xa0>
+  16:	4952                	lw	s2,20(sp)
+  18:	562d4353          	0x562d4353
+  1c:	4520                	lw	s0,72(a0)
+  1e:	626d                	lui	tp,0x1b
+  20:	6465                	lui	s0,0x19
+  22:	6564                	flw	fs1,76(a0)
+  24:	2064                	fld	fs1,192(s0)
+  26:	2c434347          	0x2c434347
+  2a:	3620                	fld	fs0,104(a2)
+  2c:	2d34                	fld	fa3,88(a0)
+  2e:	6962                	flw	fs2,24(sp)
+  30:	2974                	fld	fa3,208(a0)
+  32:	3820                	fld	fs0,112(s0)
+  34:	322e                	fld	ft4,232(sp)
+  36:	302e                	fld	ft0,232(sp)
+	...

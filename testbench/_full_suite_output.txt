@@ -1,0 +1,198 @@
+
+****** Vivado v2023.2.2 (64-bit)
+  **** SW Build 4126759 on Thu Feb  8 23:53:51 MST 2024
+  **** IP Build 4126054 on Fri Feb  9 11:39:09 MST 2024
+  **** SharedData Build 4115275 on Tue Jan 30 00:40:57 MST 2024
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source _run_full_suite.tcl
+# set src_dir "d:/max_riscv/max_riscv_master/max_riscv_master/CFRV32/source"
+# set tb_dir  "d:/max_riscv/max_riscv_master/max_riscv_master/CFRV32/testbench"
+# set off_dir "d:/max_riscv/max_riscv_master/max_riscv_master/CFRV32/riscv_tests/official"
+# cd $tb_dir
+# file delete -force xsim.dir
+# puts "=== Compiling all sources... ==="
+=== Compiling all sources... ===
+# if {[catch {exec xvlog --sv {*}[glob ${src_dir}/*.v] tb_cfrv32_core.sv} result]} {
+#     puts "XVLOG ERROR: $result"
+#     quit
+# }
+# puts "=== Compile OK ===\n"
+=== Compile OK ===
+
+# set ui_tests {simple add addi and andi auipc beq bge bgeu blt bltu bne \
+#               jal jalr lb lbu lh lhu lui lw or ori sb sh sll slli \
+#               slt slti sltiu sltu sra srai srl srli sub sw xor xori}
+# set mi_tests {csr scall illegal mcsr zicntr}
+# set custom_tests {csr_test ecall_mini}
+# set diag_tests {diag_ld diag_swlw diag_jal diag_jr_t0 diag_sep diag_stack diag_sw}
+# set test10_list {1 2 3 4 5 6 7 8 9 10}
+# set PASS 0;
+# set FAIL 0;
+# set FAIL_LIST {}
+# proc run_one_test {name code data} {
+#     upvar PASS PASS FAIL FAIL FAIL_LIST FAIL_LIST
+#     puts -nonewline [format "  %-14s ... " $name]; flush stdout
+# 
+#     if {[catch {exec xelab tb_cfrv32_core \
+#         -generic_top "CODE_HEX=${code}" \
+#         -generic_top "DATA_HEX=${data}" \
+#         --timescale 1ns/1ps} result]} {
+#         puts "XELAB ERR: $result"
+#         incr FAIL; lappend FAIL_LIST "${name}(elab)"
+#         return
+#     }
+# 
+#     catch {exec xsim tb_cfrv32_core --runall} sim_out
+# 
+#     set tohost_val ""
+#     set cycles ""
+#     set insns ""
+#     regexp {TOHOST: value = 0x[0-9a-fA-F]+ \((-?\d+)\)} $sim_out -> tohost_val
+#     regexp {Total cycles\s+=\s+(\d+)} $sim_out -> cycles
+#     regexp {Instructions\s+=\s+(\d+)} $sim_out -> insns
+# 
+#     if {$tohost_val eq "0"} {
+#         puts [format "PASS  (%s cyc, %s insns)" $cycles $insns]
+#         incr PASS
+#         return
+#     }
+# 
+#     if {[regexp {TOHOST: write detected} $sim_out]} {
+#         puts [format "PASS  (%s cyc, %s insns)" $cycles $insns]
+#         incr PASS
+#         return
+#     }
+# 
+#     if {$tohost_val ne ""} {
+#         puts [format "FAIL  (tohost=%s, %s cyc)" $tohost_val $cycles]
+#         incr FAIL; lappend FAIL_LIST "${name}(code=${tohost_val})"
+#         return
+#     }
+# 
+#     # No tohost at all â€? timeout or stuck
+#     if {[regexp {TIMEOUT|DEADLOCK|PC stuck} $sim_out]} {
+#         puts [format "TIMEOUT  (%s cyc)" $cycles]
+#     } else {
+#         puts [format "NO_TOHOST  (%s cyc)" $cycles]
+#     }
+#     incr FAIL; lappend FAIL_LIST "${name}(no_tohost)"
+# }
+# puts "--- DIAG tests ---"
+--- DIAG tests ---
+# foreach t $diag_tests {
+#     set code "${tb_dir}/_${t}_code.txt"
+#     set data "${tb_dir}/_${t}_data.txt"
+#     if {![file exists $data] || [file size $data] < 4} {
+#         set data "${tb_dir}/_empty_data.txt"
+#     }
+#     run_one_test $t $code $data
+# }
+  diag_ld        ... TIMEOUT  (200000 cyc)
+  diag_swlw      ... PASS  (20 cyc, 16 insns)
+  diag_jal       ... PASS  (29 cyc, 23 insns)
+  diag_jr_t0     ... PASS  (23 cyc, 19 insns)
+  diag_sep       ... PASS  (26 cyc, 23 insns)
+  diag_stack     ... PASS  (23 cyc, 19 insns)
+  diag_sw        ... PASS  (24 cyc, 21 insns)
+# puts "\n--- RV32UI tests ---"
+
+--- RV32UI tests ---
+# foreach t $ui_tests {
+#     set code "${off_dir}/${t}_code.txt"
+#     set data "${off_dir}/${t}_data.txt"
+#     run_one_test $t $code $data
+# }
+  simple         ... PASS  (15 cyc, 14 insns)
+  add            ... PASS  (487 cyc, 486 insns)
+  addi           ... PASS  (237 cyc, 236 insns)
+  and            ... PASS  (507 cyc, 506 insns)
+  andi           ... PASS  (193 cyc, 192 insns)
+  auipc          ... PASS  (39 cyc, 38 insns)
+  beq            ... PASS  (346 cyc, 339 insns)
+  bge            ... PASS  (391 cyc, 378 insns)
+  bgeu           ... PASS  (416 cyc, 403 insns)
+  blt            ... PASS  (346 cyc, 339 insns)
+  bltu           ... PASS  (371 cyc, 364 insns)
+  bne            ... PASS  (352 cyc, 343 insns)
+  jal            ... PASS  (36 cyc, 35 insns)
+  jalr           ... PASS  (128 cyc, 101 insns)
+  lb             ... PASS  (273 cyc, 225 insns)
+  lbu            ... PASS  (273 cyc, 225 insns)
+  lh             ... PASS  (281 cyc, 249 insns)
+  lhu            ... PASS  (285 cyc, 263 insns)
+  lui            ... PASS  (42 cyc, 41 insns)
+  lw             ... PASS  (287 cyc, 271 insns)
+  or             ... PASS  (510 cyc, 509 insns)
+  ori            ... PASS  (200 cyc, 199 insns)
+  sb             ... PASS  (509 cyc, 448 insns)
+  sh             ... PASS  (540 cyc, 523 insns)
+  sll            ... PASS  (515 cyc, 514 insns)
+  slli           ... PASS  (236 cyc, 235 insns)
+  slt            ... PASS  (481 cyc, 480 insns)
+  slti           ... PASS  (232 cyc, 231 insns)
+  sltiu          ... PASS  (232 cyc, 231 insns)
+  sltu           ... PASS  (481 cyc, 480 insns)
+  sra            ... PASS  (534 cyc, 533 insns)
+  srai           ... PASS  (251 cyc, 250 insns)
+  srl            ... PASS  (528 cyc, 527 insns)
+  srli           ... PASS  (245 cyc, 244 insns)
+  sub            ... PASS  (479 cyc, 478 insns)
+  sw             ... PASS  (543 cyc, 534 insns)
+  xor            ... PASS  (509 cyc, 508 insns)
+  xori           ... PASS  (202 cyc, 201 insns)
+# puts "\n--- RV32MI tests ---"
+
+--- RV32MI tests ---
+# foreach t $mi_tests {
+#     set code "${off_dir}/${t}_code.txt"
+#     set data "${off_dir}/${t}_data.txt"
+#     run_one_test $t $code $data
+# }
+  csr            ... PASS  (106 cyc, 101 insns)
+  scall          ... PASS  (62 cyc, 54 insns)
+  illegal        ... PASS  (64 cyc, 56 insns)
+  mcsr           ... PASS  (35 cyc, 32 insns)
+  zicntr         ... PASS  (83 cyc, 82 insns)
+# puts "\n--- Custom tests ---"
+
+--- Custom tests ---
+# foreach t $custom_tests {
+#     set code "${off_dir}/${t}_code.txt"
+#     set data "${off_dir}/${t}_data.txt"
+#     run_one_test $t $code $data
+# }
+  csr_test       ... PASS  (131 cyc, 102 insns)
+  ecall_mini     ... PASS  (22 cyc, 16 insns)
+# puts "\n--- Test1~10 (C programs) ---"
+
+--- Test1~10 (C programs) ---
+# for {set i 1} {$i <= 10} {incr i} {
+#     set code "d:/max_riscv/max_riscv_master/max_riscv_master/CFRV32/riscv_tests/test${i}/t${i}_code.txt"
+#     set data "d:/max_riscv/max_riscv_master/max_riscv_master/CFRV32/riscv_tests/test${i}/t${i}_data.txt"
+#     run_one_test "test${i}" $code $data
+# }
+  test1          ... PASS  (153 cyc, 126 insns)
+  test2          ... PASS  (2571 cyc, 1890 insns)
+  test3          ... PASS  (1374 cyc, 1075 insns)
+  test4          ... PASS  (333 cyc, 277 insns)
+  test5          ... PASS  (175 cyc, 141 insns)
+  test6          ... PASS  (3887 cyc, 3676 insns)
+  test7          ... PASS  (1706 cyc, 1619 insns)
+  test8          ... PASS  (208 cyc, 187 insns)
+  test9          ... PASS  (2604 cyc, 2595 insns)
+  test10         ... PASS  (208 cyc, 189 insns)
+# puts "\n============================================================"
+
+============================================================
+# puts " FINAL: $PASS passed, $FAIL failed"
+ FINAL: 61 passed, 1 failed
+# if {[llength $FAIL_LIST] > 0} {
+#     puts " FAILED: [join $FAIL_LIST {, }]"
+# }
+ FAILED: diag_ld(no_tohost)
+# puts "============================================================"
+============================================================
+# quit
+INFO: [Common 17-206] Exiting Vivado at Wed May 20 21:22:27 2026...

@@ -1,0 +1,38 @@
+
+D:/max_riscv/max_riscv_master/max_riscv_master/CFRV32/riscv_tests/common/../min_lh/min_lh.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	00008137          	lui	sp,0x8
+   4:	ff010113          	addi	sp,sp,-16 # 7ff0 <fail+0x7f94>
+   8:	000042b7          	lui	t0,0x4
+   c:	00029303          	lh	t1,0(t0) # 4000 <fail+0x3fa4>
+  10:	0ff00393          	li	t2,255
+  14:	04731463          	bne	t1,t2,5c <fail>
+  18:	0002d303          	lhu	t1,0(t0)
+  1c:	0ff00393          	li	t2,255
+  20:	02731e63          	bne	t1,t2,5c <fail>
+  24:	00229303          	lh	t1,2(t0)
+  28:	f0000393          	li	t2,-256
+  2c:	02731863          	bne	t1,t2,5c <fail>
+  30:	0022d303          	lhu	t1,2(t0)
+  34:	000103b7          	lui	t2,0x10
+  38:	f0038393          	addi	t2,t2,-256 # ff00 <fail+0xfea4>
+  3c:	02731063          	bne	t1,t2,5c <fail>
+  40:	0002a303          	lw	t1,0(t0)
+  44:	ff0003b7          	lui	t2,0xff000
+  48:	0ff38393          	addi	t2,t2,255 # ff0000ff <fail+0xff0000a3>
+  4c:	00731863          	bne	t1,t2,5c <fail>
+
+00000050 <pass>:
+  50:	000082b7          	lui	t0,0x8
+  54:	fe02ae23          	sw	zero,-4(t0) # 7ffc <fail+0x7fa0>
+  58:	0000006f          	j	58 <pass+0x8>
+
+0000005c <fail>:
+  5c:	00100e13          	li	t3,1
+  60:	000082b7          	lui	t0,0x8
+  64:	ffc2ae23          	sw	t3,-4(t0) # 7ffc <fail+0x7fa0>
+  68:	0000006f          	j	68 <fail+0xc>

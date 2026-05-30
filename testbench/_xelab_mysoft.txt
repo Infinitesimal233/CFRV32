@@ -1,0 +1,3 @@
+-generic_top "CODE_HEX=d:/max_riscv/max_riscv_master/max_riscv_master/CFRV32/my_soft/code.hex"
+-generic_top "DATA_HEX=d:/max_riscv/max_riscv_master/max_riscv_master/CFRV32/my_soft/data.hex"
+--timescale 1ns/1ps

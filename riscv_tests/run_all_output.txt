@@ -1,0 +1,97 @@
+============================================================
+ CFRV32 -- Full RTL Regression Test (66 hex pairs)
+============================================================
+
+Vivado: C:\Xilinx\Vivado\2023.2\bin
+
+============================================================
+ PHASE A: Core tests (tb_cfrv32_core)
+============================================================
+[A.0] Compiling core RTL ...
+  Compile OK
+
+[A.1] Running 55 core tests ...
+============================================================
+simple ... PASS
+add ... PASS
+addi ... PASS
+and ... PASS
+andi ... PASS
+auipc ... PASS
+beq ... PASS
+bge ... PASS
+bgeu ... PASS
+blt ... PASS
+bltu ... PASS
+bne ... PASS
+jal ... PASS
+jalr ... PASS
+lb ... PASS
+lbu ... PASS
+lh ... PASS
+lhu ... PASS
+lui ... PASS
+lw ... PASS
+or ... PASS
+ori ... PASS
+sb ... PASS
+sh ... PASS
+sll ... PASS
+slli ... PASS
+slt ... PASS
+slti ... PASS
+sltiu ... PASS
+sltu ... PASS
+sra ... PASS
+srai ... PASS
+srl ... PASS
+srli ... PASS
+sub ... PASS
+sw ... PASS
+xor ... PASS
+xori ... PASS
+csr ... PASS
+csr_mini ... PASS
+csr_test ... PASS
+ecall_mini ... PASS
+illegal ... PASS
+mcsr ... PASS
+scall ... PASS
+zicntr ... PASS
+diag ... PASS
+diag_fwd_2p ... PASS
+diag_fwd_3p ... PASS
+diag_fwd_bug ... PASS
+diag_fwd_clean ... PASS
+diag_fwd_val ... PASS
+diag_ptr ... PASS
+minimal ... PASS
+sanity ... PASS
+
+============================================================
+ PHASE B: SoC tests (tb_cfrv32_soc)
+============================================================
+[B.0] Compiling SoC RTL ...
+  Compile OK
+
+[B.1] Running 11 SoC tests ...
+============================================================
+t1 ... PASS
+t2 ... PASS
+t3 ... PASS
+t4 ... PASS
+t5 ... PASS
+t6 ... PASS
+t7 ... PASS
+t8 ... PASS
+t9 ... PASS
+t10 ... PASS
+soc_periph ... PASS
+
+============================================================
+ Results: 66 passed, 0 failed, 0 skipped
+============================================================
+
+Expected: 66 hex pairs, ~8-10 minutes
+
+请按任意键继续. . . 

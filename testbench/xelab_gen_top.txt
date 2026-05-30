@@ -1,0 +1,2 @@
+CODE_HEX=d:/max_riscv/max_riscv_master/max_riscv_master/CFRV32/freertos/code.hex
+DATA_HEX=d:/max_riscv/max_riscv_master/max_riscv_master/CFRV32/freertos/data.hex

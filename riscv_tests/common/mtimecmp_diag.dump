@@ -1,0 +1,124 @@
+
+mtimecmp_diag.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	00008137          	lui	sp,0x8
+   4:	ff010113          	addi	sp,sp,-16 # 7ff0 <dead+0x7e60>
+   8:	100002b7          	lui	t0,0x10000
+   c:	0ab00313          	li	t1,171
+  10:	0062a023          	sw	t1,0(t0) # 10000000 <GPIO_BASE>
+  14:	100002b7          	lui	t0,0x10000
+  18:	20828293          	addi	t0,t0,520 # 10000208 <MTIMECMP_LO>
+  1c:	dead0337          	lui	t1,0xdead0
+  20:	00130313          	addi	t1,t1,1 # dead0001 <MTIMECMP_HI+0xceacfdf5>
+  24:	0062a023          	sw	t1,0(t0)
+  28:	100002b7          	lui	t0,0x10000
+  2c:	20c28293          	addi	t0,t0,524 # 1000020c <MTIMECMP_HI>
+  30:	0002a023          	sw	zero,0(t0)
+  34:	100002b7          	lui	t0,0x10000
+  38:	0ac00313          	li	t1,172
+  3c:	0062a023          	sw	t1,0(t0) # 10000000 <GPIO_BASE>
+  40:	100002b7          	lui	t0,0x10000
+  44:	20828293          	addi	t0,t0,520 # 10000208 <MTIMECMP_LO>
+  48:	0002a383          	lw	t2,0(t0)
+  4c:	100002b7          	lui	t0,0x10000
+  50:	20c28293          	addi	t0,t0,524 # 1000020c <MTIMECMP_HI>
+  54:	0002ae03          	lw	t3,0(t0)
+  58:	100002b7          	lui	t0,0x10000
+  5c:	0072a023          	sw	t2,0(t0) # 10000000 <GPIO_BASE>
+  60:	dead0eb7          	lui	t4,0xdead0
+  64:	001e8e93          	addi	t4,t4,1 # dead0001 <MTIMECMP_HI+0xceacfdf5>
+  68:	0dd39663          	bne	t2,t4,134 <fail_mtimecmp_lo>
+  6c:	0c0e1e63          	bnez	t3,148 <fail_mtimecmp_hi>
+  70:	100002b7          	lui	t0,0x10000
+  74:	20028293          	addi	t0,t0,512 # 10000200 <MTIME_BASE>
+  78:	0002a383          	lw	t2,0(t0)
+  7c:	0042ae03          	lw	t3,4(t0)
+  80:	100002b7          	lui	t0,0x10000
+  84:	0072a023          	sw	t2,0(t0) # 10000000 <GPIO_BASE>
+  88:	100002b7          	lui	t0,0x10000
+  8c:	20028293          	addi	t0,t0,512 # 10000200 <MTIME_BASE>
+  90:	0002a303          	lw	t1,0(t0)
+  94:	0042a383          	lw	t2,4(t0)
+  98:	06430313          	addi	t1,t1,100
+  9c:	06432e13          	slti	t3,t1,100
+  a0:	01c383b3          	add	t2,t2,t3
+  a4:	10000eb7          	lui	t4,0x10000
+  a8:	208e8e93          	addi	t4,t4,520 # 10000208 <MTIMECMP_LO>
+  ac:	006ea023          	sw	t1,0(t4)
+  b0:	10000eb7          	lui	t4,0x10000
+  b4:	20ce8e93          	addi	t4,t4,524 # 1000020c <MTIMECMP_HI>
+  b8:	007ea023          	sw	t2,0(t4)
+  bc:	100002b7          	lui	t0,0x10000
+  c0:	0ad00313          	li	t1,173
+  c4:	0062a023          	sw	t1,0(t0) # 10000000 <GPIO_BASE>
+  c8:	00000f13          	li	t5,0
+
+000000cc <poll_mtip>:
+  cc:	344012f3          	csrrw	t0,mip,zero
+  d0:	0072d293          	srli	t0,t0,0x7
+  d4:	0012f293          	andi	t0,t0,1
+  d8:	02029463          	bnez	t0,100 <mtip_high>
+  dc:	001f0f13          	addi	t5,t5,1
+  e0:	00001fb7          	lui	t6,0x1
+  e4:	388f8f93          	addi	t6,t6,904 # 1388 <dead+0x11f8>
+  e8:	ffff42e3          	blt	t5,t6,cc <poll_mtip>
+  ec:	100002b7          	lui	t0,0x10000
+  f0:	00001337          	lui	t1,0x1
+  f4:	bad30313          	addi	t1,t1,-1107 # bad <dead+0xa1d>
+  f8:	0062a023          	sw	t1,0(t0) # 10000000 <GPIO_BASE>
+  fc:	0600006f          	j	15c <fail_timeout>
+
+00000100 <mtip_high>:
+ 100:	100002b7          	lui	t0,0x10000
+ 104:	0bb00313          	li	t1,187
+ 108:	0062a023          	sw	t1,0(t0) # 10000000 <GPIO_BASE>
+ 10c:	100003b7          	lui	t2,0x10000
+ 110:	20838393          	addi	t2,t2,520 # 10000208 <MTIMECMP_LO>
+ 114:	0003a023          	sw	zero,0(t2)
+ 118:	100003b7          	lui	t2,0x10000
+ 11c:	20c38393          	addi	t2,t2,524 # 1000020c <MTIMECMP_HI>
+ 120:	0003a023          	sw	zero,0(t2)
+ 124:	100002b7          	lui	t0,0x10000
+ 128:	0cc00313          	li	t1,204
+ 12c:	0062a023          	sw	t1,0(t0) # 10000000 <GPIO_BASE>
+ 130:	0540006f          	j	184 <pass>
+
+00000134 <fail_mtimecmp_lo>:
+ 134:	100002b7          	lui	t0,0x10000
+ 138:	00001337          	lui	t1,0x1
+ 13c:	ba130313          	addi	t1,t1,-1119 # ba1 <dead+0xa11>
+ 140:	0062a023          	sw	t1,0(t0) # 10000000 <GPIO_BASE>
+ 144:	02c0006f          	j	170 <fail>
+
+00000148 <fail_mtimecmp_hi>:
+ 148:	100002b7          	lui	t0,0x10000
+ 14c:	00001337          	lui	t1,0x1
+ 150:	ba230313          	addi	t1,t1,-1118 # ba2 <dead+0xa12>
+ 154:	0062a023          	sw	t1,0(t0) # 10000000 <GPIO_BASE>
+ 158:	0180006f          	j	170 <fail>
+
+0000015c <fail_timeout>:
+ 15c:	100002b7          	lui	t0,0x10000
+ 160:	00001337          	lui	t1,0x1
+ 164:	ba330313          	addi	t1,t1,-1117 # ba3 <dead+0xa13>
+ 168:	0062a023          	sw	t1,0(t0) # 10000000 <GPIO_BASE>
+ 16c:	0040006f          	j	170 <fail>
+
+00000170 <fail>:
+ 170:	000082b7          	lui	t0,0x8
+ 174:	ffc28293          	addi	t0,t0,-4 # 7ffc <TOHOST>
+ 178:	00100313          	li	t1,1
+ 17c:	0062a023          	sw	t1,0(t0)
+ 180:	0100006f          	j	190 <dead>
+
+00000184 <pass>:
+ 184:	000082b7          	lui	t0,0x8
+ 188:	ffc28293          	addi	t0,t0,-4 # 7ffc <TOHOST>
+ 18c:	0002a023          	sw	zero,0(t0)
+
+00000190 <dead>:
+ 190:	0000006f          	j	190 <dead>

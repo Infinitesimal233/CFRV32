@@ -1,0 +1,152 @@
+
+diag_fwd_bug.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	00008137          	lui	sp,0x8
+   4:	ff010113          	addi	sp,sp,-16 # 7ff0 <dead+0x7e20>
+   8:	000042b7          	lui	t0,0x4
+   c:	04200313          	li	t1,66
+  10:	00628023          	sb	t1,0(t0) # 4000 <dead+0x3e30>
+  14:	04300313          	li	t1,67
+  18:	006280a3          	sb	t1,1(t0)
+  1c:	04400313          	li	t1,68
+  20:	00628123          	sb	t1,2(t0)
+  24:	000281a3          	sb	zero,3(t0)
+  28:	000047b7          	lui	a5,0x4
+  2c:	00078793          	mv	a5,a5
+  30:	0007c703          	lbu	a4,0(a5) # 4000 <dead+0x3e30>
+  34:	04200293          	li	t0,66
+  38:	00570a63          	beq	a4,t0,4c <test2>
+  3c:	00100293          	li	t0,1
+  40:	00008337          	lui	t1,0x8
+  44:	fe532e23          	sw	t0,-4(t1) # 7ffc <dead+0x7e2c>
+  48:	1880006f          	j	1d0 <dead>
+
+0000004c <test2>:
+  4c:	000047b7          	lui	a5,0x4
+  50:	00178793          	addi	a5,a5,1 # 4001 <dead+0x3e31>
+  54:	0007c703          	lbu	a4,0(a5)
+  58:	04300293          	li	t0,67
+  5c:	00570a63          	beq	a4,t0,70 <test3>
+  60:	00200293          	li	t0,2
+  64:	00008337          	lui	t1,0x8
+  68:	fe532e23          	sw	t0,-4(t1) # 7ffc <dead+0x7e2c>
+  6c:	1640006f          	j	1d0 <dead>
+
+00000070 <test3>:
+  70:	000047b7          	lui	a5,0x4
+  74:	0007c703          	lbu	a4,0(a5) # 4000 <dead+0x3e30>
+  78:	00178793          	addi	a5,a5,1
+  7c:	04200293          	li	t0,66
+  80:	00571a63          	bne	a4,t0,94 <fail3>
+  84:	0007c703          	lbu	a4,0(a5)
+  88:	00178793          	addi	a5,a5,1
+  8c:	04300293          	li	t0,67
+  90:	00570a63          	beq	a4,t0,a4 <test4>
+
+00000094 <fail3>:
+  94:	00300293          	li	t0,3
+  98:	00008337          	lui	t1,0x8
+  9c:	fe532e23          	sw	t0,-4(t1) # 7ffc <dead+0x7e2c>
+  a0:	1300006f          	j	1d0 <dead>
+
+000000a4 <test4>:
+  a4:	000047b7          	lui	a5,0x4
+
+000000a8 <loop4>:
+  a8:	0007c703          	lbu	a4,0(a5) # 4000 <dead+0x3e30>
+  ac:	00070663          	beqz	a4,b8 <test4_check>
+  b0:	00178793          	addi	a5,a5,1
+  b4:	ff5ff06f          	j	a8 <loop4>
+
+000000b8 <test4_check>:
+  b8:	000042b7          	lui	t0,0x4
+  bc:	00328293          	addi	t0,t0,3 # 4003 <dead+0x3e33>
+  c0:	00578a63          	beq	a5,t0,d4 <test5>
+  c4:	00400293          	li	t0,4
+  c8:	00008337          	lui	t1,0x8
+  cc:	fe532e23          	sw	t0,-4(t1) # 7ffc <dead+0x7e2c>
+  d0:	1000006f          	j	1d0 <dead>
+
+000000d4 <test5>:
+  d4:	000042b7          	lui	t0,0x4
+  d8:	deadc337          	lui	t1,0xdeadc
+  dc:	eef30313          	addi	t1,t1,-273 # deadbeef <dead+0xdeadbd1f>
+  e0:	0062a023          	sw	t1,0(t0) # 4000 <dead+0x3e30>
+  e4:	000047b7          	lui	a5,0x4
+  e8:	00078793          	mv	a5,a5
+  ec:	0007a703          	lw	a4,0(a5) # 4000 <dead+0x3e30>
+  f0:	deadc2b7          	lui	t0,0xdeadc
+  f4:	eef28293          	addi	t0,t0,-273 # deadbeef <dead+0xdeadbd1f>
+  f8:	00570a63          	beq	a4,t0,10c <test6>
+  fc:	00500293          	li	t0,5
+ 100:	00008337          	lui	t1,0x8
+ 104:	fe532e23          	sw	t0,-4(t1) # 7ffc <dead+0x7e2c>
+ 108:	0c80006f          	j	1d0 <dead>
+
+0000010c <test6>:
+ 10c:	000047b7          	lui	a5,0x4
+ 110:	00178793          	addi	a5,a5,1 # 4001 <dead+0x3e31>
+ 114:	0007c703          	lbu	a4,0(a5)
+ 118:	04300293          	li	t0,67
+ 11c:	02571263          	bne	a4,t0,140 <fail6>
+ 120:	00178793          	addi	a5,a5,1
+ 124:	0007c703          	lbu	a4,0(a5)
+ 128:	04400293          	li	t0,68
+ 12c:	00571a63          	bne	a4,t0,140 <fail6>
+ 130:	00178793          	addi	a5,a5,1
+ 134:	0007c703          	lbu	a4,0(a5)
+ 138:	00071463          	bnez	a4,140 <fail6>
+ 13c:	0140006f          	j	150 <test7>
+
+00000140 <fail6>:
+ 140:	00600293          	li	t0,6
+ 144:	00008337          	lui	t1,0x8
+ 148:	fe532e23          	sw	t0,-4(t1) # 7ffc <dead+0x7e2c>
+ 14c:	0840006f          	j	1d0 <dead>
+
+00000150 <test7>:
+ 150:	000047b7          	lui	a5,0x4
+ 154:	00178793          	addi	a5,a5,1 # 4001 <dead+0x3e31>
+ 158:	fff7c703          	lbu	a4,-1(a5)
+ 15c:	04200293          	li	t0,66
+ 160:	00570a63          	beq	a4,t0,174 <test8>
+ 164:	00700293          	li	t0,7
+ 168:	00008337          	lui	t1,0x8
+ 16c:	fe532e23          	sw	t0,-4(t1) # 7ffc <dead+0x7e2c>
+ 170:	0600006f          	j	1d0 <dead>
+
+00000174 <test8>:
+ 174:	000047b7          	lui	a5,0x4
+ 178:	00178793          	addi	a5,a5,1 # 4001 <dead+0x3e31>
+ 17c:	00012023          	sw	zero,0(sp)
+ 180:	0007c703          	lbu	a4,0(a5)
+ 184:	04300293          	li	t0,67
+ 188:	00570a63          	beq	a4,t0,19c <test9>
+ 18c:	00800293          	li	t0,8
+ 190:	00008337          	lui	t1,0x8
+ 194:	fe532e23          	sw	t0,-4(t1) # 7ffc <dead+0x7e2c>
+ 198:	0380006f          	j	1d0 <dead>
+
+0000019c <test9>:
+ 19c:	000047b7          	lui	a5,0x4
+ 1a0:	00178793          	addi	a5,a5,1 # 4001 <dead+0x3e31>
+ 1a4:	00178793          	addi	a5,a5,1
+ 1a8:	400787b3          	sub	a5,a5,zero
+ 1ac:	0007c703          	lbu	a4,0(a5)
+ 1b0:	04400293          	li	t0,68
+ 1b4:	00570a63          	beq	a4,t0,1c8 <pass>
+ 1b8:	00900293          	li	t0,9
+ 1bc:	00008337          	lui	t1,0x8
+ 1c0:	fe532e23          	sw	t0,-4(t1) # 7ffc <dead+0x7e2c>
+ 1c4:	00c0006f          	j	1d0 <dead>
+
+000001c8 <pass>:
+ 1c8:	000082b7          	lui	t0,0x8
+ 1cc:	fe02ae23          	sw	zero,-4(t0) # 7ffc <dead+0x7e2c>
+
+000001d0 <dead>:
+ 1d0:	0000006f          	j	1d0 <dead>

@@ -1,0 +1,26 @@
+# Vivado 临时文件
+.Xil/
+*.jou
+*.log
+*.str
+*.backup.jou
+*.backup.log
+*.debug_log
+
+# Vivado 运行中间产物
+*.runs/
+*.cache/
+*.hw/
+*.ip_user_files/
+*.sim/
+*.gen/
+*.srcs/
+*.tmp/
+vivado_pid*.str
+
+# OS / 编辑器
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~

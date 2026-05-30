@@ -1,0 +1,274 @@
+
+****** Vivado v2023.2.2 (64-bit)
+  **** SW Build 4126759 on Thu Feb  8 23:53:51 MST 2024
+  **** IP Build 4126054 on Fri Feb  9 11:39:09 MST 2024
+  **** SharedData Build 4115275 on Tue Jan 30 00:40:57 MST 2024
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source _run_full_suite.tcl
+# set src_dir "d:/max_riscv/max_riscv_master/max_riscv_master/CFRV32/source"
+# set tb_dir  "d:/max_riscv/max_riscv_master/max_riscv_master/CFRV32/testbench"
+# set off_dir "d:/max_riscv/max_riscv_master/max_riscv_master/CFRV32/riscv_tests/official"
+# cd $tb_dir
+# file delete -force xsim.dir
+# puts "=== Compiling all sources (debug-free)... ==="
+=== Compiling all sources (debug-free)... ===
+# if {[catch {exec xvlog --sv {*}[glob ${src_dir}/*.v] tb_cfrv32_core.sv} result]} {
+#     puts "XVLOG ERROR: $result"
+#     quit
+# }
+# puts "=== Compile OK ===\n"
+=== Compile OK ===
+
+# set ui_tests {simple add addi and andi auipc beq bge bgeu blt bltu bne \
+#               jal jalr lb lbu lh lhu lui lw or ori sb sh sll slli \
+#               slt slti sltiu sltu sra srai srl srli sub sw xor xori}
+# set mi_tests {csr scall illegal mcsr zicntr}
+# set custom_tests {csr_test ecall_mini}
+# set diag_tests {diag_ld diag_swlw diag_jal diag_jr_t0 diag_sep diag_stack diag_sw}
+# set PASS 0;
+# set FAIL 0;
+# set FAIL_LIST {}
+# set IPC_LIST {}
+# proc run_one_test {name code data} {
+#     upvar PASS PASS FAIL FAIL FAIL_LIST FAIL_LIST IPC_LIST IPC_LIST
+#     puts -nonewline [format "  %-14s ... " $name]; flush stdout
+# 
+#     if {[catch {exec xelab tb_cfrv32_core \
+#         -generic_top "CODE_HEX=${code}" \
+#         -generic_top "DATA_HEX=${data}" \
+#         --timescale 1ns/1ps} result]} {
+#         puts "XELAB ERR"
+#         incr FAIL; lappend FAIL_LIST "${name}(elab)"
+#         return
+#     }
+# 
+#     catch {exec xsim tb_cfrv32_core --runall} sim_out
+# 
+#     set tohost_val ""
+#     set cycles ""
+#     set insns ""
+#     set ipc ""
+#     regexp {TOHOST: value = 0x[0-9a-fA-F]+ \((-?\d+)\)} $sim_out -> tohost_val
+#     regexp {Total cycles\s+=\s+(\d+)} $sim_out -> cycles
+#     regexp {Instructions\s+=\s+(\d+)} $sim_out -> insns
+# 
+#     if {$cycles ne "" && $insns ne "" && $cycles > 0} {
+#         set ipc [format "%.3f" [expr {double($insns) / $cycles}]]
+#     } else {
+#         set ipc "N/A"
+#     }
+# 
+#     if {$tohost_val eq "0"} {
+#         puts [format "PASS  IPC=%s  (%s cyc, %s insns)" $ipc $cycles $insns]
+#         incr PASS
+#         lappend IPC_LIST [format "  %-14s PASS  IPC=%s  (%s cyc, %s insns)" $name $ipc $cycles $insns]
+#         return
+#     }
+# 
+#     if {[regexp {TOHOST: write detected} $sim_out]} {
+#         puts [format "PASS  IPC=%s  (%s cyc, %s insns)" $ipc $cycles $insns]
+#         incr PASS
+#         lappend IPC_LIST [format "  %-14s PASS  IPC=%s  (%s cyc, %s insns)" $name $ipc $cycles $insns]
+#         return
+#     }
+# 
+#     if {$tohost_val ne ""} {
+#         puts [format "FAIL  (tohost=%s, %s cyc)" $tohost_val $cycles]
+#         incr FAIL; lappend FAIL_LIST "${name}(code=${tohost_val})"
+#         return
+#     }
+# 
+#     puts [format "NO_TOHOST  (%s cyc)" $cycles]
+#     incr FAIL; lappend FAIL_LIST "${name}(no_tohost)"
+# }
+# set total_start [clock seconds]
+# puts "--- DIAG tests ---"
+--- DIAG tests ---
+# foreach t $diag_tests {
+#     set code "${tb_dir}/_${t}_code.txt"
+#     set data "${tb_dir}/_${t}_data.txt"
+#     if {![file exists $data] || [file size $data] < 4} {
+#         set data "${tb_dir}/_empty_data.txt"
+#     }
+#     run_one_test $t $code $data
+# }
+  diag_ld        ... PASS  IPC=0.783  (23 cyc, 18 insns)
+  diag_swlw      ... PASS  IPC=0.800  (20 cyc, 16 insns)
+  diag_jal       ... PASS  IPC=0.793  (29 cyc, 23 insns)
+  diag_jr_t0     ... PASS  IPC=0.826  (23 cyc, 19 insns)
+  diag_sep       ... PASS  IPC=0.885  (26 cyc, 23 insns)
+  diag_stack     ... PASS  IPC=0.826  (23 cyc, 19 insns)
+  diag_sw        ... PASS  IPC=0.875  (24 cyc, 21 insns)
+# puts "\n--- RV32UI tests ---"
+
+--- RV32UI tests ---
+# foreach t $ui_tests {
+#     set code "${off_dir}/${t}_code.txt"
+#     set data "${off_dir}/${t}_data.txt"
+#     run_one_test $t $code $data
+# }
+  simple         ... PASS  IPC=0.933  (15 cyc, 14 insns)
+  add            ... PASS  IPC=0.998  (487 cyc, 486 insns)
+  addi           ... PASS  IPC=0.996  (237 cyc, 236 insns)
+  and            ... PASS  IPC=0.998  (507 cyc, 506 insns)
+  andi           ... PASS  IPC=0.995  (193 cyc, 192 insns)
+  auipc          ... PASS  IPC=0.974  (39 cyc, 38 insns)
+  beq            ... PASS  IPC=0.980  (346 cyc, 339 insns)
+  bge            ... PASS  IPC=0.967  (391 cyc, 378 insns)
+  bgeu           ... PASS  IPC=0.969  (416 cyc, 403 insns)
+  blt            ... PASS  IPC=0.980  (346 cyc, 339 insns)
+  bltu           ... PASS  IPC=0.981  (371 cyc, 364 insns)
+  bne            ... PASS  IPC=0.974  (352 cyc, 343 insns)
+  jal            ... PASS  IPC=0.972  (36 cyc, 35 insns)
+  jalr           ... PASS  IPC=0.789  (128 cyc, 101 insns)
+  lb             ... PASS  IPC=0.824  (273 cyc, 225 insns)
+  lbu            ... PASS  IPC=0.824  (273 cyc, 225 insns)
+  lh             ... PASS  IPC=0.886  (281 cyc, 249 insns)
+  lhu            ... PASS  IPC=0.923  (285 cyc, 263 insns)
+  lui            ... PASS  IPC=0.976  (42 cyc, 41 insns)
+  lw             ... PASS  IPC=0.944  (287 cyc, 271 insns)
+  or             ... PASS  IPC=0.998  (510 cyc, 509 insns)
+  ori            ... PASS  IPC=0.995  (200 cyc, 199 insns)
+  sb             ... PASS  IPC=0.880  (509 cyc, 448 insns)
+  sh             ... PASS  IPC=0.969  (540 cyc, 523 insns)
+  sll            ... PASS  IPC=0.998  (515 cyc, 514 insns)
+  slli           ... PASS  IPC=0.996  (236 cyc, 235 insns)
+  slt            ... PASS  IPC=0.998  (481 cyc, 480 insns)
+  slti           ... PASS  IPC=0.996  (232 cyc, 231 insns)
+  sltiu          ... PASS  IPC=0.996  (232 cyc, 231 insns)
+  sltu           ... PASS  IPC=0.998  (481 cyc, 480 insns)
+  sra            ... PASS  IPC=0.998  (534 cyc, 533 insns)
+  srai           ... PASS  IPC=0.996  (251 cyc, 250 insns)
+  srl            ... PASS  IPC=0.998  (528 cyc, 527 insns)
+  srli           ... PASS  IPC=0.996  (245 cyc, 244 insns)
+  sub            ... PASS  IPC=0.998  (479 cyc, 478 insns)
+  sw             ... PASS  IPC=0.983  (543 cyc, 534 insns)
+  xor            ... PASS  IPC=0.998  (509 cyc, 508 insns)
+  xori           ... PASS  IPC=0.995  (202 cyc, 201 insns)
+# puts "\n--- RV32MI tests ---"
+
+--- RV32MI tests ---
+# foreach t $mi_tests {
+#     set code "${off_dir}/${t}_code.txt"
+#     set data "${off_dir}/${t}_data.txt"
+#     run_one_test $t $code $data
+# }
+  csr            ... PASS  IPC=0.953  (106 cyc, 101 insns)
+  scall          ... PASS  IPC=0.871  (62 cyc, 54 insns)
+  illegal        ... PASS  IPC=0.875  (64 cyc, 56 insns)
+  mcsr           ... PASS  IPC=0.914  (35 cyc, 32 insns)
+  zicntr         ... PASS  IPC=0.988  (83 cyc, 82 insns)
+# puts "\n--- Custom tests ---"
+
+--- Custom tests ---
+# foreach t $custom_tests {
+#     set code "${off_dir}/${t}_code.txt"
+#     set data "${off_dir}/${t}_data.txt"
+#     run_one_test $t $code $data
+# }
+  csr_test       ... PASS  IPC=0.779  (131 cyc, 102 insns)
+  ecall_mini     ... PASS  IPC=0.727  (22 cyc, 16 insns)
+# puts "\n--- Test1~10 (C programs) ---"
+
+--- Test1~10 (C programs) ---
+# for {set i 1} {$i <= 10} {incr i} {
+#     set code "d:/max_riscv/max_riscv_master/max_riscv_master/CFRV32/riscv_tests/test${i}/t${i}_code.txt"
+#     set data "d:/max_riscv/max_riscv_master/max_riscv_master/CFRV32/riscv_tests/test${i}/t${i}_data.txt"
+#     run_one_test "test${i}" $code $data
+# }
+  test1          ... PASS  IPC=0.824  (153 cyc, 126 insns)
+  test2          ... PASS  IPC=0.735  (2571 cyc, 1890 insns)
+  test3          ... PASS  IPC=0.782  (1374 cyc, 1075 insns)
+  test4          ... PASS  IPC=0.832  (333 cyc, 277 insns)
+  test5          ... PASS  IPC=0.806  (175 cyc, 141 insns)
+  test6          ... PASS  IPC=0.946  (3887 cyc, 3676 insns)
+  test7          ... PASS  IPC=0.949  (1706 cyc, 1619 insns)
+  test8          ... PASS  IPC=0.899  (208 cyc, 187 insns)
+  test9          ... PASS  IPC=0.997  (2604 cyc, 2595 insns)
+  test10         ... PASS  IPC=0.909  (208 cyc, 189 insns)
+# set total_elapsed [expr {[clock seconds] - $total_start}]
+# puts "\n============================================================"
+
+============================================================
+# puts " FINAL: $PASS passed, $FAIL failed  (${total_elapsed}s elapsed)"
+ FINAL: 62 passed, 0 failed  (290s elapsed)
+# if {[llength $FAIL_LIST] > 0} {
+#     puts " FAILED: [join $FAIL_LIST {, }]"
+# }
+# puts ""
+
+# puts " IPC Summary (sorted by IPC descending):"
+ IPC Summary (sorted by IPC descending):
+# puts " [string repeat - 65]"
+ -----------------------------------------------------------------
+# foreach entry [lsort -decreasing -index 3 $IPC_LIST] {
+#     puts $entry
+# }
+  zicntr         PASS  IPC=0.988  (83 cyc, 82 insns)
+  illegal        PASS  IPC=0.875  (64 cyc, 56 insns)
+  scall          PASS  IPC=0.871  (62 cyc, 54 insns)
+  sw             PASS  IPC=0.983  (543 cyc, 534 insns)
+  sh             PASS  IPC=0.969  (540 cyc, 523 insns)
+  sra            PASS  IPC=0.998  (534 cyc, 533 insns)
+  srl            PASS  IPC=0.998  (528 cyc, 527 insns)
+  sll            PASS  IPC=0.998  (515 cyc, 514 insns)
+  or             PASS  IPC=0.998  (510 cyc, 509 insns)
+  sb             PASS  IPC=0.880  (509 cyc, 448 insns)
+  xor            PASS  IPC=0.998  (509 cyc, 508 insns)
+  and            PASS  IPC=0.998  (507 cyc, 506 insns)
+  add            PASS  IPC=0.998  (487 cyc, 486 insns)
+  slt            PASS  IPC=0.998  (481 cyc, 480 insns)
+  sltu           PASS  IPC=0.998  (481 cyc, 480 insns)
+  sub            PASS  IPC=0.998  (479 cyc, 478 insns)
+  lui            PASS  IPC=0.976  (42 cyc, 41 insns)
+  bgeu           PASS  IPC=0.969  (416 cyc, 403 insns)
+  bge            PASS  IPC=0.967  (391 cyc, 378 insns)
+  auipc          PASS  IPC=0.974  (39 cyc, 38 insns)
+  test6          PASS  IPC=0.946  (3887 cyc, 3676 insns)
+  bltu           PASS  IPC=0.981  (371 cyc, 364 insns)
+  jal            PASS  IPC=0.972  (36 cyc, 35 insns)
+  bne            PASS  IPC=0.974  (352 cyc, 343 insns)
+  mcsr           PASS  IPC=0.914  (35 cyc, 32 insns)
+  beq            PASS  IPC=0.980  (346 cyc, 339 insns)
+  blt            PASS  IPC=0.980  (346 cyc, 339 insns)
+  test4          PASS  IPC=0.832  (333 cyc, 277 insns)
+  diag_jal       PASS  IPC=0.793  (29 cyc, 23 insns)
+  lw             PASS  IPC=0.944  (287 cyc, 271 insns)
+  lhu            PASS  IPC=0.923  (285 cyc, 263 insns)
+  lh             PASS  IPC=0.886  (281 cyc, 249 insns)
+  lb             PASS  IPC=0.824  (273 cyc, 225 insns)
+  lbu            PASS  IPC=0.824  (273 cyc, 225 insns)
+  test9          PASS  IPC=0.997  (2604 cyc, 2595 insns)
+  diag_sep       PASS  IPC=0.885  (26 cyc, 23 insns)
+  test2          PASS  IPC=0.735  (2571 cyc, 1890 insns)
+  srai           PASS  IPC=0.996  (251 cyc, 250 insns)
+  srli           PASS  IPC=0.996  (245 cyc, 244 insns)
+  diag_sw        PASS  IPC=0.875  (24 cyc, 21 insns)
+  addi           PASS  IPC=0.996  (237 cyc, 236 insns)
+  slli           PASS  IPC=0.996  (236 cyc, 235 insns)
+  slti           PASS  IPC=0.996  (232 cyc, 231 insns)
+  sltiu          PASS  IPC=0.996  (232 cyc, 231 insns)
+  diag_ld        PASS  IPC=0.783  (23 cyc, 18 insns)
+  diag_jr_t0     PASS  IPC=0.826  (23 cyc, 19 insns)
+  diag_stack     PASS  IPC=0.826  (23 cyc, 19 insns)
+  ecall_mini     PASS  IPC=0.727  (22 cyc, 16 insns)
+  test8          PASS  IPC=0.899  (208 cyc, 187 insns)
+  test10         PASS  IPC=0.909  (208 cyc, 189 insns)
+  xori           PASS  IPC=0.995  (202 cyc, 201 insns)
+  ori            PASS  IPC=0.995  (200 cyc, 199 insns)
+  diag_swlw      PASS  IPC=0.800  (20 cyc, 16 insns)
+  andi           PASS  IPC=0.995  (193 cyc, 192 insns)
+  test5          PASS  IPC=0.806  (175 cyc, 141 insns)
+  test7          PASS  IPC=0.949  (1706 cyc, 1619 insns)
+  test1          PASS  IPC=0.824  (153 cyc, 126 insns)
+  simple         PASS  IPC=0.933  (15 cyc, 14 insns)
+  test3          PASS  IPC=0.782  (1374 cyc, 1075 insns)
+  csr_test       PASS  IPC=0.779  (131 cyc, 102 insns)
+  jalr           PASS  IPC=0.789  (128 cyc, 101 insns)
+  csr            PASS  IPC=0.953  (106 cyc, 101 insns)
+# puts "============================================================"
+============================================================
+# quit
+INFO: [Common 17-206] Exiting Vivado at Wed May 20 21:58:21 2026...
