@@ -383,6 +383,43 @@ LED 500ms 交替闪烁，**持续运行稳定**（> 10 分钟），FreeRTOS 调�
 
 **当前结论**：短字符串 UART 输出（如 "Hello" 级别，约 10 字符以内）在 FreeRTOS 下稳定运行。长字符串输出存在未解决的 APB 总线问题，待后续在 RTL 层面修复 AHB Master 或 APB Bridge 的中断恢复逻辑。
 
+### 12.1 续：根因定位与修复（2026-06-01）
+
+后续在 SFP 回环测试中，裸机程序（无 FreeRTOS、无定时器中断）同样触发了长 UART 字符串冻结。推翻了之前的"定时器 ISR 冲突"假设——问题**与中断无关**。
+
+**真正根因**：`ahb_master.v` 中 AHB 请求锁存窗口存在 1 拍盲区。
+
+AHB Master 状态机为 3 态：`IDLE → ADDR → DONE → IDLE`。原代码仅在 `state == IDLE` 时锁存 CPU 的 `i_cpu_req`：
+
+```verilog
+// 原代码（有 bug）
+end else if (state == IDLE && i_cpu_req) begin
+    req_write <= i_cpu_write;
+    ...
+end
+```
+
+当 CPU 密集背靠背写 UART（~160 次 `sw` 指令在 800ns 内连续冲击 APB 总线）时，上一次传输进入 DONE 态的同一拍，下一次 CPU 请求已到达——但 state 是 DONE 不是 IDLE，请求被吞掉。该次 UART 写永远没发到 APB 总线上，后续事务排队等一个不会来的 `HREADY`，总线卡死。
+
+裸机综合测试大量输出但从未冻结的原因是：它边算边打印（算术→打印→递归→打印→排序→打印），UART 写之间有计算间隔，不构成密集背靠背冲击。
+
+**修复**（`ahb_master.v`，仅 2 处改动）：
+
+1. 锁存窗口从 `state == IDLE` 扩展为 `(state == IDLE || state == DONE)`：
+   ```verilog
+   end else if ((state == IDLE || state == DONE) && i_cpu_req) begin
+   ```
+
+2. 状态机 DONE 态直通 ADDR，跳过 IDLE 空拍：
+   ```verilog
+   DONE: begin
+       if (i_cpu_req) state_next = ADDR;
+       else           state_next = IDLE;
+   end
+   ```
+
+该修复不影响已有指令集测试（它们不涉及密集 APB 背靠背写，不会走到竞态窗口）。两份 `ahb_master.v`（`source/` 和 `cfrv32_sfp/`）均已同步更新。
+
 ### 12.2 FreeRTOS 高级测试（main_adv.c）
 
 `freertos/main_adv.c` 覆盖 6 项 FreeRTOS 内核特性，分 7 轮上板验证（Part 1-6 逐项测试，Part 7 全量测试）。UART 输出仅使用短标记（`P`=通过 / `F`+hex=失败），每轮额外输出约 10 字符的诊断标记，避免了长字符串 APB 冻结问题。

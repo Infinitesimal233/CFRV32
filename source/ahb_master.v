@@ -66,7 +66,7 @@ module ahb_master (
             req_addr  <= 32'd0;
             req_wdata <= 32'd0;
             req_size  <= 2'b0;
-        end else if (state == IDLE && i_cpu_req) begin
+        end else if ((state == IDLE || state == DONE) && i_cpu_req) begin
             req_write <= i_cpu_write;
             req_addr  <= i_cpu_addr;
             req_wdata <= i_cpu_wdata;
@@ -103,7 +103,10 @@ module ahb_master (
             end
 
             DONE: begin
-                state_next = IDLE;
+                if (i_cpu_req)
+                    state_next = ADDR;
+                else
+                    state_next = IDLE;
             end
 
             default: state_next = IDLE;
