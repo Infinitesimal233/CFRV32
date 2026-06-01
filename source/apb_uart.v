@@ -110,7 +110,9 @@ module apb_uart #(
         endcase
     end
     assign o_prdata = prdata_r;
-    assign o_pready = i_psel && i_penable;
+    assign o_pready = i_psel && i_penable &&
+        // back-pressure on TX FIFO: stall CPU when FIFO is full
+        !(i_pwrite && (i_paddr[5:2] == 4'd0) && txfifo_full);
 
     // =========================================================================
     // TX State Machine

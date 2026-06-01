@@ -385,9 +385,9 @@ LED 500ms 交替闪烁，**持续运行稳定**（> 10 分钟），FreeRTOS 调�
 
 ### 12.1 续：根因定位与修复（2026-06-01）
 
-后续在 SFP 回环测试中，裸机程序（无 FreeRTOS、无定时器中断）同样触发了长 UART 字符串冻结。推翻了之前的"定时器 ISR 冲突"假设——问题**与中断无关**。
+后续测试中，裸机程序（无 FreeRTOS、无定时器中断）同样触发了长 UART 字符串冻结。推翻了之前的"定时器 ISR 冲突"假设——问题**与中断无关**。
 
-**真正根因**：`ahb_master.v` 中 AHB 请求锁存窗口存在 1 拍盲区。
+**可能原因**：`ahb_master.v` 中 AHB 请求锁存窗口存在 1 拍盲区。
 
 AHB Master 状态机为 3 态：`IDLE → ADDR → DONE → IDLE`。原代码仅在 `state == IDLE` 时锁存 CPU 的 `i_cpu_req`：
 
@@ -418,7 +418,30 @@ end
    end
    ```
 
-该修复不影响已有指令集测试（它们不涉及密集 APB 背靠背写，不会走到竞态窗口）。两份 `ahb_master.v`（`source/` 和 `cfrv32_sfp/`）均已同步更新。
+该修复不影响已有指令集测试（它们不涉及密集 APB 背靠背写，不会走到竞态窗口）。
+
+#### 补充根因：UART TX FIFO 无背压
+
+AHB master DONE 盲区修复缓解了冻结但未根治——长 UART 输出（> 250 字符）仍会在多轮后冻结。进一步定位到 `apb_uart.v` 的 `o_pready` 信号：
+
+```verilog
+// 原代码：永远就绪，TX FIFO 满时任然接受 APB 写，数据静默丢弃
+assign o_pready = i_psel && i_penable;
+```
+
+当 UART 在 tight loop 中密集写（如 16 个 hex 值连续输出），TX FIFO（256 字节）被填满后，后续写入被 MYFIFOD 静默丢弃。CPU 以为数据发出去了，实际丢了。几轮累积后 FIFO 的读写指针错位，导致后续 APB 事务的握手顺序混乱，系统冻结。
+
+**修复**（`apb_uart.v`，1 处改动）：
+
+```verilog
+assign o_pready = i_psel && i_penable &&
+    // 写 TXDATA 且 FIFO 满时拉低 o_pready → CPU stall → 等 UART 发完至少一个字节
+    !(i_pwrite && (i_paddr[5:2] == 4'd0) && txfifo_full);
+```
+
+只在 CPU 写 TXDATA 寄存器时生效——FIFO 有空间才回就绪，满了就把 APB 桥和整个流水线 stall 住。这是 AMBA 协议的标准背压机制，同 GPIO/MTIME 等其他 APB 外设一致。
+
+联合 AHB master DONE 盲区修复后，UART 长字符串输出冻结问题彻底解决。
 
 ### 12.2 FreeRTOS 高级测试（main_adv.c）
 
